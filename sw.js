@@ -1,5 +1,5 @@
 // RostoNoCanto — cache do app para abrir offline depois de instalado.
-const CACHE = 'rostonocanto-v8.5';
+const CACHE = 'rostonocanto-v8.6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './logo.svg'];
 
 self.addEventListener('install', e => {

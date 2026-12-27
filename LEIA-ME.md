@@ -1,4 +1,4 @@
-# RostoNoCanto v8.5 — Narre por cima do seu vídeo
+# RostoNoCanto v8.6 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,20 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.6
+
+- **Troca automática de microfone**: deixando o microfone em **Padrão do
+  aparelho** (nos ajustes), plugar o receptor USB-C da lapela com o app já
+  aberto faz o app passar a capturar dela na hora, sem fechar e reabrir.
+  Desplugar o microfone que está em uso volta sozinho ao padrão do celular.
+- Microfone **escolhido à mão** nos ajustes continua sendo respeitado: o app
+  não troca sozinho nesse caso. E **durante uma gravação nada troca no
+  meio** — se plugar/desplugar gravando, a troca acontece ao terminar.
+- **Indicador "Em uso"** nos ajustes, logo abaixo do seletor de microfone:
+  mostra o nome do microfone que está capturando de verdade (o nome que o
+  navegador fornece; quando ele não fornece nome, aparece "Padrão do
+  aparelho"). Atualiza a cada troca, inclusive na automática.
 
 ## O que mudou na v8.5
 

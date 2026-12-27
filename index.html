@@ -126,6 +126,7 @@ textarea{width:100%;background:rgba(24,24,24,.8);border:1px solid rgba(255,255,2
 font-family:inherit;font-size:13.5px;padding:11px;resize:vertical;min-height:54px}
 .hint{font-size:11.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 5px #000;line-height:1.5;margin:8px 0 0}
 .sheetrow{display:flex;align-items:center;gap:9px;margin:9px 0;border-radius:14px;padding:4px 6px;transition:background .3s,box-shadow .3s}
+#micNow{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--cyan);text-shadow:0 1px 5px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 select{flex:1;min-width:0;background:rgba(24,24,24,.85);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:12px;padding:10px;font-family:inherit;font-size:13px}
 .sheetrow.highlight{background:rgba(37,244,238,.16);box-shadow:0 0 0 2px var(--cyan),0 0 18px rgba(254,44,85,.45)}
 
@@ -242,6 +243,7 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
   <h3>Áudio</h3>
   <div class="sheetrow"><span class="lbl">Vídeo</span><input type="range" id="volBg" min="0" max="200" value="100" aria-label="Volume do vídeo"><span class="time" id="volBgVal">100%</span></div>
   <div class="sheetrow"><span class="lbl">Microfone</span><select id="micSelect" aria-label="Escolher o microfone"><option value="">Padrão do aparelho</option></select></div>
+  <div class="sheetrow" id="micNowRow" style="margin-top:-4px"><span class="lbl">Em uso</span><span id="micNow">—</span></div>
   <div class="sheetrow" id="volMicRow"><span class="lbl">Voz</span><input type="range" id="volMic" min="0" max="300" value="130" aria-label="Volume da voz"><span class="time" id="volMicVal">130%</span></div>
   <div class="chips">
     <button class="chip on" id="duckChip">Baixar vídeo ao falar</button>
@@ -567,11 +569,14 @@ async function startCamera(){
   }
   cam.srcObject=camStream;
   await cam.play();
+  watchMicTrack();
+  updateMicIndicator();
   refreshMicList();
+  snapshotMicIds();
 }
 async function refreshMicList(){
   const sel=$('micSelect');
-  if(!navigator.mediaDevices?.enumerateDevices) return;
+  if(!navigator.mediaDevices?.enumerateDevices) return [];
   let devs=[];
   try{ devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'); }catch(e){}
   const atual=camStream?.getAudioTracks()[0]?.getSettings?.().deviceId||localStorage.getItem(MIC_KEY)||'';
@@ -583,31 +588,117 @@ async function refreshMicList(){
     sel.appendChild(o);
   });
   sel.value=[...sel.options].some(o=>o.value===atual)?atual:'';
+  updateMicIndicator();
+  return devs;
 }
-async function switchMic(id){
-  if(recording){ toast('Pare a gravação para trocar de microfone'); refreshMicList(); return; }
+/* Indicador do microfone que está capturando de verdade (label da track
+   ativa). Fica nos Ajustes, logo abaixo do seletor, e no título do medidor. */
+function updateMicIndicator(){
+  const track=camStream?.getAudioTracks()[0];
+  const nome=track?(track.label||'Padrão do aparelho'):'—';
+  $('micNow').textContent=nome;
+  $('micwrap').title=track?('Microfone em uso: '+nome+' — toque para ajustar o volume da voz')
+                          :'Ajustar o volume da voz';
+}
+/* Se o microfone em uso sumir (receptor desplugado), a track encerra:
+   cai para o padrão do aparelho. stop() nosso não dispara 'ended'. */
+function watchMicTrack(){
+  const track=camStream?.getAudioTracks()[0];
+  if(!track||track._vigiada) return;
+  track._vigiada=true;
+  track.addEventListener('ended',()=>{
+    if(recording){ pendingMicAuto=true; return; }
+    if(camStream?.getAudioTracks()[0]===track){
+      try{ localStorage.removeItem(MIC_KEY); }catch(e){}
+      switchMic('',{aviso:'Microfone desconectado — voltei ao padrão: '});
+    }
+  });
+}
+let micSwitching=false;
+async function switchMic(id,opts={}){
+  if(recording){ toast('Pare a gravação para trocar de microfone'); refreshMicList(); return false; }
+  if(micSwitching) return false;
   if(id) localStorage.setItem(MIC_KEY,id); else localStorage.removeItem(MIC_KEY);
-  if(!camStream){ toast('Microfone salvo para a próxima gravação'); return; }
+  if(!camStream){ if(!opts.auto) toast('Microfone salvo para a próxima gravação'); updateMicIndicator(); return false; }
+  micSwitching=true;
   try{
+    const antigo=camStream.getAudioTracks()[0];
     const novo=await navigator.mediaDevices.getUserMedia({audio:micConstraints()});
+    const novaTrack=novo.getAudioTracks()[0];
+    // Troca automática: se o "novo padrão" for o mesmo microfone de antes
+    // (ex.: conectou algo que não virou padrão), mantém o atual sem
+    // interromper o áudio.
+    const idAntigo=antigo?.getSettings?.().deviceId, idNovo=novaTrack?.getSettings?.().deviceId;
+    if(opts.auto&&antigo&&idAntigo&&idNovo&&idAntigo===idNovo){
+      novo.getTracks().forEach(t=>t.stop());
+      return false;
+    }
     camStream.getAudioTracks().forEach(t=>{ camStream.removeTrack(t); t.stop(); });
     novo.getAudioTracks().forEach(t=>camStream.addTrack(t));
     if(micSource){ try{micSource.disconnect();}catch(e){} micSource=null; micGain=null; analyser=null; }
     if(ac) await initAudio();
-    const nome=novo.getAudioTracks()[0]?.label;
-    toast('Microfone: '+(nome||'padrão do aparelho'));
+    watchMicTrack();
+    updateMicIndicator();
+    const nome=novaTrack?.label;
+    toast((opts.aviso||'Microfone: ')+(nome||'padrão do aparelho'));
+    return true;
   }catch(e){
-    localStorage.removeItem(MIC_KEY);
-    toast('Não consegui usar esse microfone; mantive o atual');
+    if(!opts.auto) localStorage.removeItem(MIC_KEY);
+    if(!opts.auto) toast('Não consegui usar esse microfone; mantive o atual');
+    updateMicIndicator();
+    return false;
+  }finally{
+    micSwitching=false;
+    refreshMicList();
+    snapshotMicIds();
   }
-  refreshMicList();
 }
 $('micSelect').addEventListener('change',e=>switchMic(e.target.value));
-navigator.mediaDevices?.addEventListener?.('devicechange',refreshMicList);
+
+/* Troca automática (v8.6): com o microfone em "Padrão do aparelho", plugar
+   um microfone novo (ex.: receptor USB-C da lapela) com o app aberto passa a
+   capturar dele sem fechar/reabrir. Microfone escolhido à mão não é trocado
+   sozinho; durante a gravação nada troca — fica pendente para o fim dela. */
+let knownMicIds=null, micChangeTimer=null, pendingMicAuto=false;
+async function listMicIds(){
+  if(!navigator.mediaDevices?.enumerateDevices) return [];
+  try{ return (await navigator.mediaDevices.enumerateDevices())
+    .filter(d=>d.kind==='audioinput').map(d=>d.deviceId); }catch(e){ return []; }
+}
+async function snapshotMicIds(){ knownMicIds=new Set(await listMicIds()); }
+async function onMicDeviceChange(forcar=false){
+  const ids=await listMicIds();
+  const conhecidos=knownMicIds||new Set();
+  const novos=ids.filter(id=>id&&!conhecidos.has(id));
+  knownMicIds=new Set(ids);
+  refreshMicList();
+  if(!camStream||micSwitching) return;
+  const track=camStream.getAudioTracks()[0];
+  const idAtual=track?.getSettings?.().deviceId;
+  const atualSumiu=!!track&&(track.readyState==='ended'||(idAtual&&ids.length&&!ids.includes(idAtual)));
+  if(recording){
+    if(novos.length||atualSumiu){
+      pendingMicAuto=true;
+      toast('Microfone mudou — troco ao terminar a gravação');
+    }
+    return;
+  }
+  if(atualSumiu){
+    try{ localStorage.removeItem(MIC_KEY); }catch(e){}
+    await switchMic('',{auto:true,aviso:'Microfone desconectado — voltei ao padrão: '});
+  }else if((novos.length||forcar)&&!localStorage.getItem(MIC_KEY)){
+    await switchMic('',{auto:true,aviso:'Microfone conectado: '});
+  }
+}
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+  clearTimeout(micChangeTimer);
+  micChangeTimer=setTimeout(()=>onMicDeviceChange(),400);
+});
 function stopCamera(){
   camStream?.getTracks().forEach(t=>t.stop());
   camStream=null; cam.srcObject=null;
   $('micwrap').style.display='none';
+  updateMicIndicator();
   if(micSource){ try{micSource.disconnect();}catch(e){} micSource=null; micGain=null; analyser=null; }
 }
 
@@ -979,6 +1070,7 @@ function stopRec(){
   btnRec.classList.remove('live'); $('recIcon').innerHTML=ICON_REC;
   $('recdot').style.display='none'; setPlayUI(false);
   if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; }
+  if(pendingMicAuto){ pendingMicAuto=false; setTimeout(()=>onMicDeviceChange(true),400); }
   setStatus('Preparando o arquivo…');
 }
 
