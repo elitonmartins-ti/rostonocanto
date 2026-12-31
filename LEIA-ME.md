@@ -1,4 +1,4 @@
-# RostoNoCanto v8.6 — Narre por cima do seu vídeo
+# RostoNoCanto v8.7 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,28 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.7
+
+- **Botão Estúdio** na barra lateral: liga/desliga a **voz de estúdio** na
+  narração — o preset **Estúdio aveludado** do app Vídeo com Voz de
+  Estúdio, nos números já validados (intensidade 70, grave 75, clareza
+  55, suavizar aspereza 65, redução de ruído 45, volume 100), aplicado
+  **ao vivo** enquanto grava: grave aveludado, limpeza do fundo entre as
+  frases, aspereza suavizada e pico sem estourar. Sem normalização
+  automática de volume.
+- Nos ajustes (engrenagem), seção **Áudio**: o mesmo liga/desliga e o
+  **Peso** do tratamento, de 0% (voz crua) a 100% (preset completo).
+  Dá para mexer até no meio da gravação, sem estalo.
+- A escolha fica **salva** para a próxima abertura (igual à borda e ao
+  microfone). **Restaurar configurações** e a **lixeira** voltam ao
+  padrão: desligado, peso 100%.
+- Você **não ouve** o efeito no alto-falante enquanto grava (para não
+  dar eco/feedback) — ele entra na gravação. Para conferir, grave um
+  trecho curto com e sem o botão e compare na tela de resultado.
+- O resto continua igual: voz em 130%, fundo em 100%, ducking,
+  limitador, troca automática de microfone, desfoque, duração e
+  compartilhar não foram mexidos.
 
 ## O que mudou na v8.6
 

@@ -179,6 +179,7 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
   <label class="railbtn"><span class="circ"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg></span>Vídeo<input type="file" id="fileVideo" accept="video/*"></label>
   <label class="railbtn"><span class="circ"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span>Imagem<input type="file" id="fileImage" accept="image/*"></label>
   <button class="railbtn" id="muteBtn" title="Mutar o áudio do vídeo de fundo"><span class="circ"><svg id="muteIcon" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg></span><span id="muteLbl">Som</span></button>
+  <button class="railbtn" id="studioBtn" title="Voz de estúdio (preset Estúdio aveludado) na narração"><span class="circ"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Estúdio</button>
   <button class="railbtn" id="borderBtn" title="Cor da borda do rosto"><span class="circ" id="borderCirc" style="color:#fff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-width="3"/><circle cx="12" cy="10" r="2.6" fill="currentColor" stroke="none"/><path d="M6.5 17.5c1.2-2.4 3.2-3.6 5.5-3.6s4.3 1.2 5.5 3.6" fill="currentColor" stroke="none"/></svg></span>Borda</button>
   <button class="railbtn" id="gearBtn"><span class="circ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.01a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.01a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.01a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg></span>Ajustes</button>
 </div>
@@ -245,6 +246,10 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
   <div class="sheetrow"><span class="lbl">Microfone</span><select id="micSelect" aria-label="Escolher o microfone"><option value="">Padrão do aparelho</option></select></div>
   <div class="sheetrow" id="micNowRow" style="margin-top:-4px"><span class="lbl">Em uso</span><span id="micNow">—</span></div>
   <div class="sheetrow" id="volMicRow"><span class="lbl">Voz</span><input type="range" id="volMic" min="0" max="300" value="130" aria-label="Volume da voz"><span class="time" id="volMicVal">130%</span></div>
+  <div class="sheetrow" id="studioRow"><span class="lbl">Estúdio</span>
+    <div class="chips"><button class="chip" id="studioChip">Voz de estúdio</button></div></div>
+  <div class="sheetrow" id="studioWeightRow" style="margin-top:-4px"><span class="lbl">Peso</span><input type="range" id="studioWeight" min="0" max="100" value="100" aria-label="Peso do tratamento de estúdio"><span class="time" id="studioWeightVal">100%</span></div>
+  <p class="hint" id="studioHint">Voz de estúdio: o preset <b>Estúdio aveludado</b> do app Vídeo com Voz de Estúdio, aplicado <b>ao vivo</b> na sua narração enquanto grava (grave aveludado, limpeza do fundo entre as frases, aspereza suavizada, sem estourar). O <b>Peso</b> mistura a voz crua com a tratada: 0% = crua, 100% = preset completo. Dá para ligar/desligar e mudar o peso até no meio da gravação. Você não ouve o efeito no alto-falante (para não dar eco) — ele entra na gravação.</p>
   <div class="chips">
     <button class="chip on" id="duckChip">Baixar vídeo ao falar</button>
     <button class="chip on" id="countChip">Contagem 3s</button>
@@ -285,7 +290,8 @@ const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay =
 
 const DEFAULTS = { shape:'circle', border:true, borderColor:'#ffffff', borderWidth:5, sizePct:30,
   fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
-  fromCurrent:false, quality:1080, volBg:100, volMic:130, blurBg:false };
+  fromCurrent:false, quality:1080, volBg:100, volMic:130, blurBg:false,
+  studio:false, studioWeight:100 };
 let cfg = { ...DEFAULTS };
 let W = 1080, H = 1920;
 const margin = () => Math.round(W * 0.037);
@@ -704,6 +710,179 @@ function stopCamera(){
 
 /* ---------------- áudio ---------------- */
 let ac=null,dest=null,bgGain=null,micGain=null,micSource=null,analyser=null,limiter=null;
+
+/* ---- Voz de estúdio (v8.7) ----
+   O preset Estúdio aveludado do app Vídeo com Voz de Estúdio, nos números
+   validados pelo Eliton, aplicado AO VIVO na voz do microfone durante a
+   gravação: highpass 75 Hz → gate/expander + soft-clip + de-esser +
+   suavizar aspereza (AudioWorklet, o mesmo do outro app) → EQ
+   grave/lama/presença/ar → compressor → ganho de compensação → volume da
+   voz (130%) → limitador do mix, que continua sendo o último da cadeia
+   (sem limitador duplicado e sem normalização de loudness).
+   O Peso mistura voz crua × tratada com rampa curta (0% = crua, 100% =
+   preset completo), então dá para ligar/desligar e ajustar até no meio da
+   gravação, sem estalo. A prévia no alto-falante NÃO passa a voz do
+   microfone (como já era), para não dar eco/feedback: o efeito entra só
+   na gravação. Se o worklet não carregar, a cadeia segue sem o gate
+   (EQ/compressor/limitador continuam), igual ao outro app. */
+// estudio-inicio
+const STUDIO_PRESET={intensity:70,bass:75,clarity:55,harsh:65,noise:45,volume:100};
+function studioChainValues(c){
+  const k=c.intensity/100, n=c.noise/100;
+  return { bass:(c.bass/100)*9*k, mud:-3.2*k, presence:(c.clarity/100)*6*k,
+    air:(c.clarity/100)*4.5*k-1*k, compThr:-10-14*k, compRatio:1.5+2.5*k,
+    makeup:1+0.5*k,
+    gateThr:-50+24*n*(0.7+0.3*k), gateFloor:Math.max(0.02,0.45-0.43*n),
+    softClip:0.25+0.65*k, deess:0.2+0.6*(c.clarity/100)*k,
+    harsh:(c.harsh/100)*(0.5+0.5*k) };
+}
+function studioMix(on,weight){
+  const wet=on?Math.min(100,Math.max(0,weight))/100:0;
+  return {dry:1-wet,wet};
+}
+// estudio-fim
+const STUDIO_KEY='rostonocanto-estudio';
+let studioDry=null,studioWet=null,studioIn=null,studioGate=null,studioBuilt=false,studioOutTo=null;
+const STUDIO_WORKLET=`
+class VozGate extends AudioWorkletProcessor{
+  static get parameterDescriptors(){ return [
+    {name:'threshold',defaultValue:-42,minValue:-70,maxValue:-12},
+    {name:'floor',defaultValue:0.12,minValue:0.01,maxValue:1},
+    {name:'softClip',defaultValue:0.5,minValue:0,maxValue:1},
+    {name:'deess',defaultValue:0.4,minValue:0,maxValue:1},
+    {name:'harsh',defaultValue:0.45,minValue:0,maxValue:1}]; }
+  constructor(){ super(); this.envPow=0; this.gain=1; this.hpState=[0,0]; this.hfEnv=0; this.px0=0; this.px1=0;
+    this.band=[0,0]; this.bandEnv=0; this.harshCut=0;
+    this.bx1=[0,0]; this.bx2=[0,0]; this.by1=[0,0]; this.by2=[0,0];
+    const w=2*Math.PI*3500/sampleRate, alpha=Math.sin(w)/(2*0.7), cw=Math.cos(w);
+    const a0=1+alpha;
+    this.bb0=alpha/a0; this.bb2=-alpha/a0; this.ba1=-2*cw/a0; this.ba2=(1-alpha)/a0; }
+  process(inputs,outputs,params){
+    const inp=inputs[0], out=outputs[0];
+    if(!inp||!inp.length) return true;
+    const thr=Math.pow(10,params.threshold[0]/20), floor=params.floor[0];
+    const soft=params.softClip[0], deess=params.deess[0], harsh=params.harsh[0];
+    const atk=Math.exp(-1/(0.004*sampleRate)), rel=Math.exp(-1/(0.16*sampleRate));
+    const gAtk=Math.exp(-1/(0.006*sampleRate)), gRel=Math.exp(-1/(0.09*sampleRate));
+    const hpA=Math.exp(-2*Math.PI*5500/sampleRate);
+    const frames=inp[0].length;
+    for(let i=0;i<frames;i++){
+      let peak=0, hfPeak=0, bandPeak=0;
+      for(let ch=0;ch<inp.length;ch++){
+        const x=inp[ch][i];
+        this.hpState[ch]=hpA*(this.hpState[ch]+x-(this['px'+ch]||0));
+        this['px'+ch]=x;
+        const by=this.bb0*x+this.bb2*this.bx2[ch]-this.ba1*this.by1[ch]-this.ba2*this.by2[ch];
+        this.bx2[ch]=this.bx1[ch]; this.bx1[ch]=x;
+        this.by2[ch]=this.by1[ch]; this.by1[ch]=by;
+        this.band[ch]=by;
+        peak=Math.max(peak,Math.abs(x));
+        hfPeak=Math.max(hfPeak,Math.abs(this.hpState[ch]));
+        bandPeak=Math.max(bandPeak,Math.abs(this.band[ch]));
+      }
+      const pow=peak*peak;
+      const rmsCoef=Math.exp(-1/(0.05*sampleRate));
+      this.envPow=rmsCoef*this.envPow+(1-rmsCoef)*pow;
+      const env=Math.sqrt(this.envPow);
+      let target=1;
+      if(env<thr){ const r=env/Math.max(thr,1e-6);
+        target=floor+(1-floor)*r*r*r*r; }
+      this.gain=target>this.gain? gAtk*this.gain+(1-gAtk)*target
+                                 : gRel*this.gain+(1-gRel)*target;
+      this.hfEnv=hfPeak>this.hfEnv? atk*this.hfEnv+(1-atk)*hfPeak
+                                   : rel*this.hfEnv+(1-rel)*hfPeak;
+      const sibil=env>0.01? Math.min(1,Math.max(0,(this.hfEnv/env-0.35)/0.65)) : 0;
+      const hfCut=deess*0.75*sibil;
+      this.bandEnv=bandPeak>this.bandEnv? atk*this.bandEnv+(1-atk)*bandPeak
+                                         : rel*this.bandEnv+(1-rel)*bandPeak;
+      const harshRatio=env>0.01? Math.min(1,Math.max(0,(this.bandEnv/env-0.3)/0.7)) : 0;
+      const harshTarget=harsh*0.85*harshRatio;
+      this.harshCut=harshTarget>this.harshCut
+        ? gAtk*this.harshCut+(1-gAtk)*harshTarget
+        : gRel*this.harshCut+(1-gRel)*harshTarget;
+      for(let ch=0;ch<out.length;ch++){
+        const x=inp[Math.min(ch,inp.length-1)][i];
+        let y=(x-hfCut*this.hpState[ch]-this.harshCut*this.band[ch])*this.gain;
+        if(soft>0){ const a=Math.abs(y);
+          if(a>0.7){ const bent=0.7+0.25*(1-Math.exp(-(a-0.7)/0.25));
+            y=Math.sign(y)*(a+(bent-a)*soft); } }
+        out[ch][i]=y;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('voz-gate',VozGate);`;
+async function buildStudioChain(){
+  if(studioBuilt||!ac) return;
+  studioBuilt=true;
+  const v=studioChainValues(STUDIO_PRESET);
+  studioDry=ac.createGain(); studioWet=ac.createGain(); studioIn=ac.createGain();
+  const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=75; hp.Q.value=0.7;
+  const bass=ac.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=120; bass.gain.value=v.bass;
+  const mud=ac.createBiquadFilter(); mud.type='peaking'; mud.frequency.value=300; mud.Q.value=0.9; mud.gain.value=v.mud;
+  const presence=ac.createBiquadFilter(); presence.type='peaking'; presence.frequency.value=4000; presence.Q.value=0.8; presence.gain.value=v.presence;
+  const air=ac.createBiquadFilter(); air.type='highshelf'; air.frequency.value=10000; air.gain.value=v.air;
+  const comp=ac.createDynamicsCompressor();
+  comp.threshold.value=v.compThr; comp.ratio.value=v.compRatio;
+  comp.knee.value=18; comp.attack.value=0.004; comp.release.value=0.18;
+  const makeup=ac.createGain();
+  makeup.gain.value=v.makeup*(STUDIO_PRESET.volume/100);
+  studioIn.connect(hp);
+  let gateOut=hp;
+  try{
+    const url=URL.createObjectURL(new Blob([STUDIO_WORKLET],{type:'application/javascript'}));
+    await ac.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    studioGate=new AudioWorkletNode(ac,'voz-gate',{numberOfInputs:1,numberOfOutputs:1,
+      outputChannelCount:[2]});
+    studioGate.parameters.get('threshold').value=v.gateThr;
+    studioGate.parameters.get('floor').value=v.gateFloor;
+    studioGate.parameters.get('softClip').value=v.softClip;
+    studioGate.parameters.get('deess').value=v.deess;
+    studioGate.parameters.get('harsh').value=v.harsh;
+    hp.connect(studioGate); gateOut=studioGate;
+  }catch(e){ studioGate=null; }
+  gateOut.connect(bass); bass.connect(mud); mud.connect(presence);
+  presence.connect(air); air.connect(comp); comp.connect(makeup);
+  makeup.connect(studioWet);
+  applyStudio(true);
+}
+function applyStudio(instant){
+  $('studioBtn').classList.toggle('on',cfg.studio);
+  $('studioChip').classList.toggle('on',cfg.studio);
+  $('studioWeight').value=cfg.studioWeight;
+  $('studioWeightVal').textContent=cfg.studioWeight+'%';
+  try{ localStorage.setItem(STUDIO_KEY,
+    JSON.stringify({on:cfg.studio,weight:cfg.studioWeight})); }catch(e){}
+  if(!ac||!studioDry||!studioWet) return;
+  const mix=studioMix(cfg.studio,cfg.studioWeight);
+  const t=ac.currentTime, tc=instant?0.001:0.03;
+  studioDry.gain.setTargetAtTime(mix.dry,t,tc);
+  studioWet.gain.setTargetAtTime(mix.wet,t,tc);
+}
+function toggleStudio(){
+  cfg.studio=!cfg.studio;
+  applyStudio();
+  toast(cfg.studio
+    ? 'Voz de estúdio ligada (peso '+cfg.studioWeight+'%) — entra na gravação'
+    : 'Voz de estúdio desligada — voz crua');
+}
+$('studioBtn').onclick=toggleStudio;
+$('studioChip').onclick=toggleStudio;
+$('studioWeight').addEventListener('input',e=>{
+  cfg.studioWeight=+e.target.value;
+  if(cfg.studioWeight>0&&!cfg.studio) cfg.studio=true;
+  applyStudio();
+});
+(function restoreStudio(){
+  try{
+    const s=JSON.parse(localStorage.getItem(STUDIO_KEY)||'null');
+    if(s){ cfg.studio=!!s.on;
+      if(isFinite(s.weight)) cfg.studioWeight=Math.min(100,Math.max(0,+s.weight)); }
+  }catch(e){}
+  applyStudio(true);
+})();
+
 async function initAudio(){
   if(!ac){
     try{ ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000,latencyHint:'interactive'}); }
@@ -724,7 +903,23 @@ async function initAudio(){
     micGain=ac.createGain();
     analyser=ac.createAnalyser(); analyser.fftSize=512;
     micSource=ac.createMediaStreamSource(new MediaStream(camStream.getAudioTracks()));
-    micSource.connect(micGain); micGain.connect(limiter);
+    await buildStudioChain();
+    if(studioDry&&studioWet){
+      // voz crua × tratada (Peso) → volume da voz → limitador do mix.
+      // Ao trocar de microfone, as saídas da mistura são religadas no
+      // micGain novo (o antigo é desconectado para não somar duas vezes).
+      if(studioOutTo&&studioOutTo!==micGain){
+        try{ studioDry.disconnect(studioOutTo); }catch(e){}
+        try{ studioWet.disconnect(studioOutTo); }catch(e){}
+      }
+      micSource.connect(studioDry); micSource.connect(studioIn);
+      studioDry.connect(micGain); studioWet.connect(micGain);
+      studioOutTo=micGain;
+      applyStudio(true);
+    }else{
+      micSource.connect(micGain);
+    }
+    micGain.connect(limiter);
     micSource.connect(analyser);
   }
   setVolumes();
@@ -1350,6 +1545,8 @@ function syncDefaultsUI(){
   $('volMic').value=cfg.volMic; $('volMicVal').textContent=cfg.volMic+'%';
   $('notes').value='';
   try{ localStorage.removeItem(BORDER_KEY); }catch(e){}
+  try{ localStorage.removeItem(STUDIO_KEY); }catch(e){}
+  applyStudio(true);
   setVolumes();
 }
 $('restoreBtn').onclick=async()=>{
