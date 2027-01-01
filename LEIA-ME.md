@@ -1,4 +1,4 @@
-# RostoNoCanto v8.9 — Narre por cima do seu vídeo
+# RostoNoCanto v8.10 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,18 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.10
+
+- **Estabilização removida**: a estabilização por software da câmera de
+  trás da v8.9 saiu por completo, a pedido do Eliton após testar — sem
+  botão nos ajustes, sem recorte com margem e sem captura maior. O modo
+  **Filmar** voltou exatamente ao comportamento da v8.8, mantendo o
+  botão **Filmar** na tela inicial e no trilho lateral.
+- A estabilização do app de câmera do celular não está disponível no
+  navegador; para o máximo de firmeza, filme com o app de câmera e
+  importe o vídeo como fundo.
+- Nada mais foi mexido.
 
 ## O que mudou na v8.9
 

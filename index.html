@@ -252,10 +252,7 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
     <div class="chips"><button class="chip" id="studioChip">Voz de estúdio</button></div></div>
   <div class="sheetrow" id="studioWeightRow" style="margin-top:-4px"><span class="lbl">Peso</span><input type="range" id="studioWeight" min="0" max="100" value="100" aria-label="Peso do tratamento de estúdio"><span class="time" id="studioWeightVal">100%</span></div>
   <p class="hint" id="studioHint">Voz de estúdio: o preset <b>Estúdio aveludado</b> do app Vídeo com Voz de Estúdio, aplicado <b>ao vivo</b> na sua narração enquanto grava (grave aveludado, limpeza do fundo entre as frases, aspereza suavizada, sem estourar). O <b>Peso</b> mistura a voz crua com a tratada: 0% = crua, 100% = preset completo. Dá para ligar/desligar e mudar o peso até no meio da gravação. Você não ouve o efeito no alto-falante (para não dar eco) — ele entra na gravação.</p>
-  <div class="sheetrow" id="stabRow"><span class="lbl">Filmar</span>
-    <div class="chips"><button class="chip on" id="stabChip">Estabilizar câmera de trás</button></div></div>
-  <p class="hint" id="stabHint"><b>Estabilizar</b>: suaviza a tremida da mão no modo Filmar. O navegador não deixa o app ligar a estabilização do app de câmera do celular, então esta é feita aqui no app: a imagem é recortada com uma pequena margem (aproxima um pouquinho) e o recorte acompanha o movimento de forma suavizada. Ajuda na tremida andando/filmando na mão, mas não é igual à estabilização do app nativo — para o máximo de firmeza, filme com o app de câmera do celular e importe o vídeo. Desligar volta ao enquadramento cheio, sem recorte.</p>
-  <p class="hint" id="rearHint"><b>Filmar</b> (tela inicial ou barra lateral): a <b>câmera de trás</b> vira a imagem principal ao vivo, como se você estivesse filmando o que está na frente, e a câmera frontal continua com seu rosto no canto — as <b>duas câmeras ao mesmo tempo</b>. Nem todo celular deixa as duas ligadas juntas no navegador: se o seu não deixar, o app avisa e volta ao modo anterior, sem perder nada. A câmera de trás não tem som próprio: o áudio continua sendo o seu microfone (com Estúdio/ducking como sempre). Toque em Filmar de novo, escolha um vídeo/imagem ou use a lixeira para sair do modo.</p>
+  <p class="hint" id="rearHint"><b>Filmar</b> (tela inicial ou barra lateral): a <b>câmera de trás</b> vira a imagem principal ao vivo, como se você estivesse filmando o que está na frente, e a câmera frontal continua com seu rosto no canto — as <b>duas câmeras ao mesmo tempo</b>. Nem todo celular deixa as duas ligadas juntas no navegador: se o seu não deixar, o app avisa e volta ao modo anterior, sem perder nada. A câmera de trás não tem som próprio: o áudio continua sendo o seu microfone (com Estúdio/ducking como sempre). Toque em Filmar de novo, escolha um vídeo/imagem ou use a lixeira para sair do modo. A estabilização do app de câmera do celular não está disponível no navegador; para o máximo de firmeza, filme com o app de câmera e importe o vídeo.</p>
   <div class="chips">
     <button class="chip on" id="duckChip">Baixar vídeo ao falar</button>
     <button class="chip on" id="countChip">Contagem 3s</button>
@@ -298,7 +295,7 @@ const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay =
 const DEFAULTS = { shape:'circle', border:true, borderColor:'#ffffff', borderWidth:5, sizePct:30,
   fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
   fromCurrent:false, quality:1080, volBg:100, volMic:130, blurBg:false,
-  studio:false, studioWeight:100, stabilize:true };
+  studio:false, studioWeight:100 };
 let cfg = { ...DEFAULTS };
 let W = 1080, H = 1920;
 const margin = () => Math.round(W * 0.037);
@@ -380,7 +377,7 @@ function drawGuide(){
 function frame(){
   ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
   const draw = cfg.fit==='cover' ? drawCover : drawContain;
-  if(mode==='camera'&&rearStream) drawRear();
+  if(mode==='camera'&&rearStream) drawCover(rear,rear.videoWidth,rear.videoHeight,0,0,W,H);
   else if(mode==='video') draw(bg,bg.videoWidth,bg.videoHeight,0,0,W,H);
   else if(mode==='image'&&bgImg) draw(bgImg,bgImg.naturalWidth,bgImg.naturalHeight,0,0,W,H);
 
@@ -718,113 +715,6 @@ function stopCamera(){
   if(micSource){ try{micSource.disconnect();}catch(e){} micSource=null; micGain=null; analyser=null; }
 }
 
-/* ---------------- estabilização da câmera de trás (v8.9) ----------------
-   O navegador NÃO expõe a estabilização do app de câmera nativo para
-   sites/PWAs: não existe constraint padrão de estabilização em
-   getUserMedia/applyConstraints (o Chrome pode aplicar EIS por conta
-   própria em alguns aparelhos, mas sem botão para o app ligar). Então a
-   estabilização aqui é por software, só no modo Filmar: a imagem da
-   traseira é desenhada com um recorte com margem (~7% de cada lado,
-   aproxima um pouquinho) e o recorte se desloca compensando a tremida.
-   O movimento entre frames é estimado numa cópia minúscula em tons de
-   cinza (72x128, ~10x/s, busca de translação), a trajetória da câmera é
-   suavizada com passa-baixas e a diferença vira o deslocamento do
-   recorte — tremida rápida é compensada, movimento intencional (pan)
-   acompanha devagar. Custo baixo e isolado: fora do modo Filmar, ou com
-   Estabilizar desligado, o desenho é exatamente o de sempre. */
-// estabiliza-inicio
-function estimateShift(prev,cur,w,h,maxShift){
-  // Acha quanto o conteúdo se deslocou de prev para cur (busca grosseira
-  // de 2 em 2 px + refinamento de 1 px), por diferença absoluta média.
-  const m=maxShift||8;
-  const step=w>80?2:3;   // subamostragem: custo baixo p/ não pesar na gravação
-  function sad(dx,dy){
-    let sum=0,n=0;
-    const x0=Math.max(0,-dx), x1=Math.min(w,w-dx);
-    const y0=Math.max(0,-dy), y1=Math.min(h,h-dy);
-    for(let y=y0;y<y1;y+=step){ const rp=y*w, rc=(y+dy)*w+dx;
-      for(let x=x0;x<x1;x+=step){ sum+=Math.abs(prev[rp+x]-cur[rc+x]); n++; } }
-    return n?sum/n:255;
-  }
-  let bx=0,by=0,bs=sad(0,0);
-  for(let dy=-m;dy<=m;dy+=2) for(let dx=-m;dx<=m;dx+=2){
-    if(!dx&&!dy) continue;
-    const v=sad(dx,dy); if(v<bs){ bs=v; bx=dx; by=dy; }
-  }
-  for(let dy=by-1;dy<=by+1;dy++) for(let dx=bx-1;dx<=bx+1;dx++){
-    if(dx<-m||dx>m||dy<-m||dy>m) continue;
-    const v=sad(dx,dy); if(v<bs){ bs=v; bx=dx; by=dy; }
-  }
-  // Cena trocou/escura demais: não confia na estimativa.
-  if(bs>30) return {dx:0,dy:0,score:bs,ok:false};
-  return {dx:bx,dy:by,score:bs,ok:true};
-}
-function stabStep(st,dx,dy,maxOff){
-  // dx/dy = deslocamento do conteúdo; a câmera se moveu ao contrário.
-  st.rawX+=-dx; st.rawY+=-dy;
-  const a=0.10;   // suavização da trajetória (~1 s a 10 estimativas/s)
-  st.smoothX+=(st.rawX-st.smoothX)*a;
-  st.smoothY+=(st.rawY-st.smoothY)*a;
-  const clamp=v=>Math.max(-maxOff,Math.min(maxOff,v));
-  return {x:clamp(st.smoothX-st.rawX), y:clamp(st.smoothY-st.rawY)};
-}
-// estabiliza-fim
-const STAB_KEY='rostonocanto-estabilizar';
-const STAB_W=72, STAB_H=128, STAB_MARGIN=0.07;
-let stabState=null, stabPrev=null, stabCanvas=null, stabLastAt=0, stabLastTime=-1, stabOff={x:0,y:0}, stabShown={x:0,y:0};
-function resetStab(){ stabState={rawX:0,rawY:0,smoothX:0,smoothY:0}; stabPrev=null; stabOff={x:0,y:0}; stabShown={x:0,y:0}; stabLastTime=-1; }
-resetStab();
-function updateStab(){
-  if(!cfg.stabilize||mode!=='camera'||!rearStream||rear.readyState<2||!rear.videoWidth) return;
-  const now=performance.now();
-  if(now-stabLastAt<100||rear.currentTime===stabLastTime) return;   // ~10x/s
-  stabLastAt=now; stabLastTime=rear.currentTime;
-  try{
-    if(!stabCanvas){ stabCanvas=document.createElement('canvas');
-      stabCanvas.width=STAB_W; stabCanvas.height=STAB_H; }
-    const g=stabCanvas.getContext('2d',{willReadFrequently:true});
-    g.drawImage(rear,0,0,STAB_W,STAB_H);
-    const d=g.getImageData(0,0,STAB_W,STAB_H).data;
-    const gray=new Uint8Array(STAB_W*STAB_H);
-    for(let i=0,j=0;i<d.length;i+=4,j++) gray[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
-    if(stabPrev){
-      const sh=estimateShift(stabPrev,gray,STAB_W,STAB_H,6);
-      if(sh.ok) stabOff=stabStep(stabState,sh.dx,sh.dy,STAB_W*0.055);
-    }
-    stabPrev=gray;
-  }catch(e){ /* sem estimativa neste frame: mantém o deslocamento atual */ }
-}
-function drawRear(){
-  const sw0=rear.videoWidth, sh0=rear.videoHeight;
-  if(!cfg.stabilize){ drawCover(rear,sw0,sh0,0,0,W,H); return; }
-  updateStab();
-  if(!sw0||!sh0) return;
-  // Recorte "cover" 9:16 com margem: a janela desliza dentro da margem
-  // compensando a tremida (deslocamento estimado na cópia 72x128).
-  const s=Math.max(W/sw0,H/sh0), cw=W/s, ch=H/s;
-  const mx=cw*STAB_MARGIN, my=ch*STAB_MARGIN;
-  // interpola o deslocamento entre estimativas p/ não dar degrau a 10 Hz
-  stabShown.x+=(stabOff.x-stabShown.x)*0.35;
-  stabShown.y+=(stabOff.y-stabShown.y)*0.35;
-  const ox=Math.max(-mx,Math.min(mx,stabShown.x/STAB_W*cw));
-  const oy=Math.max(-my,Math.min(my,stabShown.y/STAB_H*ch));
-  ctx.drawImage(rear,(sw0-cw)/2+mx+ox,(sh0-ch)/2+my+oy,cw-2*mx,ch-2*my,0,0,W,H);
-}
-function applyStabUI(){ $('stabChip').classList.toggle('on',cfg.stabilize); }
-$('stabChip').onclick=()=>{
-  cfg.stabilize=!cfg.stabilize;
-  try{ localStorage.setItem(STAB_KEY,cfg.stabilize?'1':'0'); }catch(e){}
-  resetStab(); applyStabUI();
-  toast(cfg.stabilize
-    ? 'Estabilização ligada — suaviza a tremida no modo Filmar (recorte com margem)'
-    : 'Estabilização desligada — enquadramento cheio no modo Filmar');
-};
-(function restoreStab(){
-  try{ const v=localStorage.getItem(STAB_KEY);
-    if(v!==null) cfg.stabilize=(v==='1'); }catch(e){}
-  applyStabUI();
-})();
-
 /* ---------------- câmera de trás ao vivo (v8.8) ----------------
    Modo ADITIVO e isolado: o botão Filmar abre a câmera traseira como
    imagem principal e mantém a frontal no círculo — as duas ao mesmo
@@ -844,7 +734,6 @@ function dualCameraOk(frontTrackLive,frontAdvanced,rearTrackLive){
 let rearStream=null, modeBeforeRear=null, rearSwitching=false;
 function updateRearUI(){ $('rearBtn').classList.toggle('on',mode==='camera'); $('rearBtn2').classList.toggle('on',mode==='camera'); }
 function stopRearStream(){
-  resetStab();
   if(rearStream){ rearStream.getTracks().forEach(t=>t.stop()); rearStream=null; }
   rear.srcObject=null;
   if(mode==='camera') mode=modeBeforeRear;
@@ -886,35 +775,19 @@ async function enterRearMode(){
   const anterior=mode;
   try{
     toast('Ligando a câmera de trás…');
-    // Com a estabilização ligada, pede captura maior que a saída: o recorte
-    // com margem não perde nitidez. Se o aparelho recusar as duas câmeras
-    // nesse tamanho, tenta de novo no tamanho de sempre antes de desistir.
-    const tamanhos=cfg.stabilize?[[1440,2560],[1080,1920]]:[[1080,1920]];
-    let stream=null, rearTrack=null;
-    for(const [tw,th] of tamanhos){
-      try{
-        stream=await navigator.mediaDevices.getUserMedia({
-          video:{facingMode:{exact:'environment'},width:{ideal:tw},height:{ideal:th}},
-          audio:false});
-        rearStream=stream;
-        rear.srcObject=stream;
-        await rear.play();
-        rearTrack=stream.getVideoTracks()[0];
-        // O aparelho pode ter parado/congelado a frontal ao abrir a traseira:
-        // só entra no modo se as duas estiverem vivas de verdade.
-        const rearFacing=rearTrack?.getSettings?.().facingMode;
-        const ok=dualCameraOk(frontAlive(),await frontAdvances(),
-          !!(rearTrack&&rearTrack.readyState==='live'&&(!rearFacing||rearFacing==='environment')));
-        if(!ok) throw new Error('duas-cameras-nao-suportadas');
-        break;
-      }catch(e){
-        if(rearStream){ rearStream.getTracks().forEach(t=>t.stop()); rearStream=null; }
-        rear.srcObject=null; stream=null; rearTrack=null;
-        if(tw===tamanhos[tamanhos.length-1][0]) throw e;
-        if(!frontAlive()){ stopCamera(); await ensurePreview(); }
-      }
-    }
-    resetStab();
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{exact:'environment'},width:{ideal:1080},height:{ideal:1920}},
+      audio:false});
+    rearStream=stream;
+    rear.srcObject=stream;
+    await rear.play();
+    const rearTrack=stream.getVideoTracks()[0];
+    // O aparelho pode ter parado/congelado a frontal ao abrir a traseira:
+    // só entra no modo se as duas estiverem vivas de verdade.
+    const rearFacing=rearTrack?.getSettings?.().facingMode;
+    const ok=dualCameraOk(frontAlive(),await frontAdvances(),
+      !!(rearTrack&&rearTrack.readyState==='live'&&(!rearFacing||rearFacing==='environment')));
+    if(!ok) throw new Error('duas-cameras-nao-suportadas');
     modeBeforeRear=anterior;
     mode='camera';
     bg.pause(); setPlayUI(false); imgRunning=false;
@@ -937,7 +810,7 @@ async function enterRearMode(){
         stopCamera(); ensurePreview();
       });
     }
-    toast(cfg.stabilize?'Filmando com a câmera de trás estabilizada e seu rosto no canto. O som é o do microfone.':'Filmando com a câmera de trás e seu rosto no canto. O som é o do microfone.');
+    toast('Filmando com a câmera de trás e seu rosto no canto. O som é o do microfone.');
   }catch(e){
     stopRearStream();
     mode=anterior; modeBeforeRear=null;
@@ -1796,8 +1669,6 @@ function syncDefaultsUI(){
   $('notes').value='';
   try{ localStorage.removeItem(BORDER_KEY); }catch(e){}
   try{ localStorage.removeItem(STUDIO_KEY); }catch(e){}
-  try{ localStorage.removeItem(STAB_KEY); }catch(e){}
-  applyStabUI(); resetStab();
   applyStudio(true);
   setVolumes();
 }

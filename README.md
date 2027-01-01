@@ -7,12 +7,14 @@ PWA em HTML/CSS/JavaScript puro: escolha um vídeo ou imagem, posicione o rosto 
 ## Uso
 
 1. Abra o app pelo GitHub Pages e instale na tela inicial (menu do Chrome → Instalar app).
-2. Escolha um vídeo ou imagem e arraste o rosto para posicionar (pinça para redimensionar). O botão **Som/Mudo** na lateral muta o áudio do fundo; nos ajustes, **Fundo do rosto: Desfocado** borra o fundo atrás de você, estilo Google Meet. Ou toque em **Filmar** (tela inicial ou barra lateral) para usar a câmera de trás como imagem principal ao vivo, com seu rosto da câmera frontal no canto (duas câmeras ao mesmo tempo, se o aparelho deixar), com **estabilização** da tremida ligada por padrão (desliga nos ajustes).
+2. Escolha um vídeo ou imagem e arraste o rosto para posicionar (pinça para redimensionar). O botão **Som/Mudo** na lateral muta o áudio do fundo; nos ajustes, **Fundo do rosto: Desfocado** borra o fundo atrás de você, estilo Google Meet. Ou toque em **Filmar** (tela inicial ou barra lateral) para usar a câmera de trás como imagem principal ao vivo, com seu rosto da câmera frontal no canto (duas câmeras ao mesmo tempo, se o aparelho deixar).
 3. No topo dos ajustes, **Restaurar configurações** volta tudo à configuração de fábrica. Use o botão **Guia** para ver onde ficam os botões e a legenda do TikTok.
 4. Grave; **Completar** encerra a narração e deixa o vídeo terminar sem a sua voz, **Salvar** para na hora.
 5. Compartilhe ou baixe a gravação. O vídeo escolhido nunca sai do celular.
 
 ## Versões
+
+- **v8.10** — **sai a estabilização**: a estabilização por software da câmera de trás, introduzida na v8.9, foi **removida por completo a pedido do Eliton após o teste** (liga/desliga nos ajustes, recorte com margem, estimativa de movimento, captura maior e preferência salva). O modo **Filmar** volta exatamente ao comportamento da v8.8, mantendo o botão **Filmar** na tela inicial e no trilho lateral. A estabilização do app de câmera do celular não está disponível no navegador; para o máximo de firmeza, filme com o app de câmera e importe o vídeo. Nada mais mudou.
 
 - **v8.9** — **Filmar na tela inicial + estabilização**: o botão **Filmar** também aparece na tela inicial, junto de **Escolher vídeo** e **Imagem** (o da barra lateral continua). E o modo Filmar ganha **estabilização de imagem** da câmera de trás, ligada por padrão e desligável nos ajustes (**Estabilizar câmera de trás**; a escolha fica salva, Restaurar/Limpar voltam ao padrão ligado). O navegador não deixa o app ligar a estabilização do app de câmera nativo (não existe esse ajuste para sites/PWAs), então ela é feita no próprio app: captura maior que a saída quando o aparelho aceita, recorte com margem de ~7% (aproxima um pouquinho) e deslocamento do recorte compensando a tremida estimada entre frames, com trajetória suavizada — tremida rápida compensa, movimento intencional acompanha devagar. Se o aparelho recusar as duas câmeras na captura maior, tenta de novo no tamanho de sempre antes de desistir. Ajuda na tremida filmando na mão, mas não iguala a estabilização nativa; para o máximo, filme com o app de câmera do celular e importe o vídeo. Nada mais mudou.
 
