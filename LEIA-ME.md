@@ -1,4 +1,4 @@
-# RostoNoCanto v8.8 — Narre por cima do seu vídeo
+# RostoNoCanto v8.9 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,32 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.9
+
+- **Botão Filmar na tela inicial**: junto de **Escolher vídeo** e
+  **Imagem**, sem precisar procurar na barra lateral (o botão da lateral
+  continua lá, os dois fazem a mesma coisa).
+- **Estabilização da câmera de trás** no modo Filmar, ligada por padrão.
+  Para ligar/desligar: ajustes (engrenagem) → **Estabilizar câmera de
+  trás**. A escolha fica salva; Restaurar configurações e a lixeira
+  voltam ao padrão ligado.
+- **Como funciona, sem promessa falsa**: o navegador não deixa um site/app
+  instalado ligar a estabilização do app de câmera do celular — esse
+  ajuste não existe para páginas web. Então a estabilização é feita aqui
+  no app: a imagem é recortada com uma pequena margem (aproxima um
+  pouquinho, como a estabilização eletrônica dos celulares) e o recorte
+  se desloca compensando a tremida da mão, estimada comparando os quadros
+  e suavizando a trajetória. Com ela ligada, o app pede captura maior que
+  a saída para o recorte não perder nitidez; se o aparelho recusar as
+  duas câmeras nesse tamanho, ele tenta de novo no tamanho de sempre.
+- **Limite honesto**: ajuda bastante na tremida andando ou filmando na
+  mão, mas não é igual à estabilização do app de câmera nativo (que usa
+  o sensor/giroscópio do aparelho). Para o máximo de firmeza, filme com o
+  app de câmera do celular e importe o vídeo como fundo. Desligando a
+  estabilização, o enquadramento volta a ser cheio, sem recorte.
+- Nada mais foi mexido: voz em 130%, fundo em 100%, Estúdio, limitador,
+  microfone, duração e compartilhar continuam iguais.
 
 ## O que mudou na v8.8
 
