@@ -7,12 +7,14 @@ PWA em HTML/CSS/JavaScript puro: escolha um vídeo ou imagem, posicione o rosto 
 ## Uso
 
 1. Abra o app pelo GitHub Pages e instale na tela inicial (menu do Chrome → Instalar app).
-2. Escolha um vídeo ou imagem e arraste o rosto para posicionar (pinça para redimensionar). O botão **Som/Mudo** na lateral muta o áudio do fundo; nos ajustes, **Fundo do rosto: Desfocado** borra o fundo atrás de você, estilo Google Meet.
+2. Escolha um vídeo ou imagem e arraste o rosto para posicionar (pinça para redimensionar). O botão **Som/Mudo** na lateral muta o áudio do fundo; nos ajustes, **Fundo do rosto: Desfocado** borra o fundo atrás de você, estilo Google Meet. Ou toque em **Filmar** para usar a câmera de trás como imagem principal ao vivo, com seu rosto da câmera frontal no canto (duas câmeras ao mesmo tempo, se o aparelho deixar).
 3. No topo dos ajustes, **Restaurar configurações** volta tudo à configuração de fábrica. Use o botão **Guia** para ver onde ficam os botões e a legenda do TikTok.
 4. Grave; **Completar** encerra a narração e deixa o vídeo terminar sem a sua voz, **Salvar** para na hora.
 5. Compartilhe ou baixe a gravação. O vídeo escolhido nunca sai do celular.
 
 ## Versões
+
+- **v8.8** — **Filmar com as duas câmeras**: botão **Filmar** na barra lateral liga a **câmera de trás** como imagem principal ao vivo (como se você estivesse filmando o que está na frente) mantendo a **frontal com seu rosto no círculo** — as duas ao mesmo tempo, gravando a composição como sempre. Modo aditivo e isolado: microfone continua sendo a única captura de áudio (a traseira abre só vídeo), e Estúdio, ducking, limitador, desfoque, borda, guia e compartilhar seguem iguais. Nem todo celular deixa duas câmeras juntas no navegador: o app confere se a frontal continua viva depois de abrir a traseira e, se o aparelho recusar ou congelar uma delas, avisa em linguagem simples e volta ao modo anterior sem perder ajustes nem o vídeo/imagem escolhido. Toque em **Filmar** de novo, escolha um vídeo/imagem, restaure as configurações ou use a lixeira para sair do modo (a câmera de trás é liberada). No modo Filmar não há barra de progresso nem **Completar** (é ao vivo); **Salvar** para na hora.
 
 - **v8.7** — **Voz de estúdio na narração**: botão **Estúdio** na barra lateral liga/desliga o preset **Estúdio aveludado** do app Vídeo com Voz de Estúdio (números validados: intensidade 70, grave 75, clareza 55, suavizar aspereza 65, redução de ruído 45, volume 100, sem normalização de loudness), aplicado **ao vivo** na voz do microfone durante a gravação — mesma cadeia do outro app (gate/expander, de-esser, suavizar aspereza, EQ, compressor) antes do volume da voz (130%) e do limitador do mix, que continua o último da cadeia. Nos ajustes, o **Peso** (0–100%) mistura voz crua × tratada; dá para ligar/desligar e mudar o peso até no meio da gravação, sem estalo. A escolha fica salva (como a borda e o microfone); Restaurar configurações/Limpar voltam ao padrão desligado. Você não ouve o efeito no alto-falante (para não dar eco) — ele entra na gravação. Nada mais mudou.
 

@@ -1,4 +1,4 @@
-# RostoNoCanto v8.7 — Narre por cima do seu vídeo
+# RostoNoCanto v8.8 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,27 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.8
+
+- **Botão Filmar** na barra lateral: liga a **câmera de trás** como
+  imagem principal ao vivo — como se você estivesse filmando o que está
+  na frente — e mantém a **câmera frontal com seu rosto no círculo**.
+  As duas câmeras ao mesmo tempo, gravando a composição do mesmo jeito
+  de sempre (rosto arrastável, pinça, borda, guia, desfoque, Estúdio).
+- **Depende do aparelho**: nem todo celular deixa duas câmeras ligadas
+  juntas no navegador. O app testa na hora: se o seu recusar a segunda
+  câmera ou congelar a frontal, ele avisa e **volta ao modo anterior**,
+  sem perder ajustes nem o vídeo/imagem que estava escolhido.
+- A câmera de trás **não tem som próprio**: o áudio continua sendo o
+  seu microfone (o mesmo de sempre, com troca automática, Estúdio e
+  ducking). Não há barra de progresso nem **Completar** nesse modo
+  (é ao vivo); **Salvar** para na hora.
+- Para sair: toque em **Filmar** de novo, escolha um vídeo/imagem,
+  restaure as configurações ou use a lixeira — a câmera de trás é
+  desligada e liberada.
+- Nada mais foi mexido: voz em 130%, fundo em 100%, Estúdio, limitador,
+  microfone, duração e compartilhar continuam iguais.
 
 ## O que mudou na v8.7
 
